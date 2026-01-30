@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Quro Pay</title>
+    
+
+  </head>
+    
+  <body>
+  <!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quro Pay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .screen { display: none; }
+    .screen.active { display: flex; }
+    .pin-dot { 
+      width: 16px; 
+      height: 16px; 
+      border-radius: 50%; 
+      border: 2px solid currentColor;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled { 
+      background: currentColor;
+      transform: scale(1.1);
+    }
+    .btn-press {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+    .toast {
+      animation: slideUp 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; }
+    }
+    .scanner-line {
+      animation: scan 2s linear infinite;
+    }
+    @keyframes scan {
+      0%, 100% { top: 10%; }
+      50% { top: 90%; }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-slate-50">
+  <div id="app" class="h-full w-full flex flex-col overflow-auto"><!-- Welcome Screen -->
+   <div id="welcome-screen" class="screen active flex-col h-full">
+    <div class="flex-1 flex flex-col items-center justify-center p-8">
+     <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mb-6 shadow-lg shadow-emerald-200">
+      <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+      </svg>
+     </div>
+     <h1 id="app-title" class="text-3xl font-bold text-slate-800 mb-2">Quro Pay</h1>
+     <p id="welcome-msg" class="text-slate-500 text-center mb-12">Fast &amp; Secure Payments</p>
+     <div class="w-full max-w-sm space-y-4"><button onclick="showScreen('login-screen')" class="btn-press w-full py-4 bg-emerald-600 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-200 hover:bg-emerald-700"> Sign In </button> <button onclick="showScreen('register-screen')" class="btn-press w-full py-4 bg-white text-emerald-600 font-semibold rounded-2xl border-2 border-emerald-600 hover:bg-emerald-50"> Create Account </button>
+     </div>
+    </div>
+   </div><!-- Login Screen -->
+   <div id="login-screen" class="screen flex-col h-full">
+    <div class="p-4"><button onclick="showScreen('welcome-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+    </div>
+    <div class="flex-1 flex flex-col p-6">
+     <h2 class="text-2xl font-bold text-slate-800 mb-2">Welcome Back</h2>
+     <p class="text-slate-500 mb-8">Sign in to your account</p>
+     <form id="login-form" class="space-y-4" onsubmit="handleLogin(event)">
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="login-phone">Phone Number</label> <input type="tel" id="login-phone" placeholder="+1 234 567 8900" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-lg">
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="login-pin">PIN</label> <input type="password" id="login-pin" placeholder="••••" maxlength="4" pattern="[0-9]{4}" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-lg tracking-widest">
+      </div><button type="submit" class="btn-press w-full py-4 bg-emerald-600 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-200 hover:bg-emerald-700 mt-6"> Sign In </button>
+     </form>
+    </div>
+   </div><!-- Register Screen -->
+   <div id="register-screen" class="screen flex-col h-full">
+    <div class="p-4"><button onclick="showScreen('welcome-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+    </div>
+    <div class="flex-1 flex flex-col p-6 overflow-auto">
+     <h2 class="text-2xl font-bold text-slate-800 mb-2">Create Account</h2>
+     <p class="text-slate-500 mb-6">Set up your Quro Pay wallet</p>
+     <form id="register-form" class="space-y-4" onsubmit="handleRegister(event)">
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="reg-name">Full Name</label> <input type="text" id="reg-name" placeholder="John Doe" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="reg-phone">Phone Number</label> <input type="tel" id="reg-phone" placeholder="+1 234 567 8900" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="reg-pin">Create PIN (4 digits)</label> <input type="password" id="reg-pin" placeholder="••••" maxlength="4" pattern="[0-9]{4}" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent tracking-widest">
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="reg-pin-confirm">Confirm PIN</label> <input type="password" id="reg-pin-confirm" placeholder="••••" maxlength="4" pattern="[0-9]{4}" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent tracking-widest">
+      </div><button type="submit" class="btn-press w-full py-4 bg-emerald-600 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-200 hover:bg-emerald-700 mt-4"> Create Account </button>
+     </form>
+    </div>
+   </div><!-- Home Screen -->
+   <div id="home-screen" class="screen flex-col h-full"><!-- Header with logo -->
+    <div class="p-6 pb-4">
+     <div class="flex justify-between items-center">
+      <h1 class="text-3xl font-bold text-emerald-600" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.5px;">Quro Pay</h1><button onclick="showScreen('settings-screen')" class="p-2 bg-slate-100 rounded-full">
+       <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+       </svg></button>
+     </div>
+    </div><!-- Virtual Card -->
+    <div class="px-6 pb-6">
+     <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 shadow-2xl shadow-emerald-200 relative overflow-hidden"><!-- Card decorative pattern -->
+      <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+      <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12"></div>
+      <div class="relative z-10">
+       <div class="flex justify-between items-start mb-8">
+        <div>
+         <p class="text-emerald-100 text-sm mb-1">Balance</p>
+         <div class="flex items-center gap-3"><span id="home-balance" class="text-4xl font-bold text-white">UGX 0</span> <button onclick="toggleBalanceVisibility()" class="p-1.5 bg-white/20 rounded-full">
+           <svg id="eye-icon" class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+           </svg></button>
+         </div>
+        </div>
+        <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+         <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+         </svg>
+        </div>
+       </div>
+       <div>
+        <p class="text-emerald-100 text-xs mb-1">Card Holder</p>
+        <p id="card-holder-name" class="text-white text-xl font-semibold tracking-wide">USER NAME</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Quick Actions -->
+    <div class="p-6 -mt-4">
+     <div class="bg-white rounded-2xl shadow-lg shadow-slate-200 p-4 grid grid-cols-4 gap-2"><button onclick="showScreen('scan-buyer-screen')" class="btn-press flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50">
+       <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+       </div><span class="text-xs font-medium text-slate-700">Receive</span> </button> <button onclick="showScreen('pay-screen')" class="btn-press flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50">
+       <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        </svg>
+       </div><span class="text-xs font-medium text-slate-700">Pay</span> </button> <button onclick="showScreen('send-money-screen')" class="btn-press flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50">
+       <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+       </div><span class="text-xs font-medium text-slate-700">Send</span> </button> <button onclick="showScreen('topup-screen')" class="btn-press flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50">
+       <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+       </div><span class="text-xs font-medium text-slate-700">Top Up</span> </button>
+     </div>
+    </div><!-- Recent Transactions -->
+    <div class="flex-1 px-6 pb-6 overflow-auto">
+     <div class="flex justify-between items-center mb-4">
+      <h3 class="font-semibold text-slate-800">Quick Access</h3>
+     </div>
+     <div class="grid grid-cols-2 gap-3"><button onclick="showScreen('my-qr-screen')" class="bg-white rounded-xl p-4 flex flex-col items-center gap-3 shadow-sm hover:shadow-md transition-shadow">
+       <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h2v2h-2zM20 16v4h-2M16 20h2M20 12h-4v2h2v2" />
+        </svg>
+       </div><span class="text-sm font-medium text-slate-700">My QR Code</span> </button> <button onclick="showScreen('history-screen')" class="bg-white rounded-xl p-4 flex flex-col items-center gap-3 shadow-sm hover:shadow-md transition-shadow">
+       <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+       </div><span class="text-sm font-medium text-slate-700">History</span> </button>
+     </div>
+    </div>
+   </div><!-- My QR Screen (Buyer's Card QR) -->
+   <div id="my-qr-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">My QR Code</h2>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center p-6">
+     <div class="bg-white p-6 rounded-3xl shadow-xl shadow-slate-200 mb-6">
+      <div id="my-qr-code" class="w-56 h-56 bg-slate-100 rounded-2xl flex items-center justify-center"><!-- QR Code will be generated here -->
+      </div>
+     </div>
+     <p id="my-qr-name" class="text-lg font-semibold text-slate-800 mb-1">Your Name</p>
+     <p class="text-slate-500 text-sm mb-6">Show this QR to receive payment</p>
+     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 max-w-sm">
+      <p class="text-sm text-emerald-800"><span class="font-semibold">Tip:</span> Print this QR code on a card for quick payments without opening your phone!</p>
+     </div>
+    </div>
+   </div><!-- Scan Buyer Screen (Seller receives payment) -->
+   <div id="scan-buyer-screen" class="screen flex-col h-full bg-slate-900">
+    <div class="p-4 flex items-center gap-4"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-white">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-white">Scan Buyer QR</h2>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center p-6">
+     <div class="relative w-64 h-64 mb-8">
+      <div class="absolute inset-0 border-4 border-white/30 rounded-3xl"></div>
+      <div class="absolute top-0 left-0 w-12 h-12 border-t-4 border-l-4 border-emerald-400 rounded-tl-3xl"></div>
+      <div class="absolute top-0 right-0 w-12 h-12 border-t-4 border-r-4 border-emerald-400 rounded-tr-3xl"></div>
+      <div class="absolute bottom-0 left-0 w-12 h-12 border-b-4 border-l-4 border-emerald-400 rounded-bl-3xl"></div>
+      <div class="absolute bottom-0 right-0 w-12 h-12 border-b-4 border-r-4 border-emerald-400 rounded-br-3xl"></div>
+      <div class="scanner-line absolute left-4 right-4 h-0.5 bg-emerald-400 shadow-lg shadow-emerald-400"></div>
+      <div class="absolute inset-0 flex items-center justify-center">
+       <svg class="w-16 h-16 text-white/50" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+       </svg>
+      </div>
+     </div>
+     <p class="text-white/80 text-center mb-6">Position the buyer's QR code within the frame</p><!-- Demo: Simulate scan --> <button onclick="simulateBuyerScan()" class="btn-press px-8 py-3 bg-emerald-500 text-white font-semibold rounded-xl"> Simulate Scan (Demo) </button>
+    </div>
+   </div><!-- Enter Amount Screen (Seller enters amount) -->
+   <div id="enter-amount-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">Request Payment</h2>
+    </div>
+    <div class="flex-1 flex flex-col p-6">
+     <div class="text-center mb-6">
+      <p class="text-slate-500 text-sm mb-1">Requesting from</p>
+      <p id="buyer-name-display" class="text-lg font-semibold text-slate-800">Buyer Name</p>
+     </div>
+     <div class="flex-1 flex flex-col items-center justify-center">
+      <div class="flex items-center justify-center mb-8"><span class="text-4xl text-slate-400 mr-2">$</span> <input type="text" id="amount-input" inputmode="decimal" placeholder="0.00" class="text-5xl font-bold text-slate-800 w-48 text-center bg-transparent border-none outline-none" oninput="formatAmount(this)">
+      </div><!-- Quick amounts -->
+      <div class="flex gap-3 mb-8"><button onclick="setAmount(10)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">$10</button> <button onclick="setAmount(25)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">$25</button> <button onclick="setAmount(50)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">$50</button> <button onclick="setAmount(100)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">$100</button>
+      </div>
+     </div><button onclick="requestPayment()" class="btn-press w-full py-4 bg-emerald-600 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-200 hover:bg-emerald-700"> Request Payment </button>
+    </div>
+   </div><!-- Confirm Payment Screen (Buyer confirms on Seller's phone) -->
+   <div id="confirm-payment-screen" class="screen flex-col h-full">
+    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-6 pb-12 rounded-b-3xl">
+     <div class="text-center">
+      <p class="text-emerald-100 mb-2">Payment Request</p>
+      <p id="confirm-amount" class="text-5xl font-bold mb-2">$0.00</p>
+      <p class="text-emerald-100">to <span id="confirm-seller" class="font-semibold text-white">Seller</span></p>
+     </div>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center p-6 -mt-6">
+     <div class="bg-white rounded-2xl shadow-xl shadow-slate-200 p-6 w-full max-w-sm">
+      <p class="text-center text-slate-600 mb-4">Enter your PIN to confirm</p>
+      <div class="flex justify-center gap-4 mb-6" id="pin-dots">
+       <div class="pin-dot text-emerald-600"></div>
+       <div class="pin-dot text-emerald-600"></div>
+       <div class="pin-dot text-emerald-600"></div>
+       <div class="pin-dot text-emerald-600"></div>
+      </div><!-- PIN Keypad -->
+      <div class="grid grid-cols-3 gap-3"><button onclick="enterPin(1)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">1</button> <button onclick="enterPin(2)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">2</button> <button onclick="enterPin(3)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">3</button> <button onclick="enterPin(4)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">4</button> <button onclick="enterPin(5)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">5</button> <button onclick="enterPin(6)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">6</button> <button onclick="enterPin(7)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">7</button> <button onclick="enterPin(8)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">8</button> <button onclick="enterPin(9)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">9</button> <button onclick="useBiometric()" class="btn-press py-4 bg-slate-50 rounded-xl hover:bg-slate-100">
+        <svg class="w-6 h-6 mx-auto text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+        </svg></button> <button onclick="enterPin(0)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">0</button> <button onclick="clearPin()" class="btn-press py-4 bg-slate-50 rounded-xl hover:bg-slate-100">
+        <svg class="w-6 h-6 mx-auto text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+        </svg></button>
+      </div>
+     </div><button onclick="cancelPayment()" class="mt-6 text-slate-500 font-medium">Cancel Payment</button>
+    </div>
+   </div><!-- Pay Screen (Buyer scans Seller QR) -->
+   <div id="pay-screen" class="screen flex-col h-full bg-slate-900">
+    <div class="p-4 flex items-center gap-4"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-white">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-white">Scan to Pay</h2>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center p-6">
+     <div class="relative w-64 h-64 mb-8">
+      <div class="absolute inset-0 border-4 border-white/30 rounded-3xl"></div>
+      <div class="absolute top-0 left-0 w-12 h-12 border-t-4 border-l-4 border-blue-400 rounded-tl-3xl"></div>
+      <div class="absolute top-0 right-0 w-12 h-12 border-t-4 border-r-4 border-blue-400 rounded-tr-3xl"></div>
+      <div class="absolute bottom-0 left-0 w-12 h-12 border-b-4 border-l-4 border-blue-400 rounded-bl-3xl"></div>
+      <div class="absolute bottom-0 right-0 w-12 h-12 border-b-4 border-r-4 border-blue-400 rounded-br-3xl"></div>
+      <div class="scanner-line absolute left-4 right-4 h-0.5 bg-blue-400 shadow-lg shadow-blue-400"></div>
+      <div class="absolute inset-0 flex items-center justify-center">
+       <svg class="w-16 h-16 text-white/50" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+       </svg>
+      </div>
+     </div>
+     <p class="text-white/80 text-center mb-6">Scan seller's QR code to pay</p><button onclick="simulateSellerScan()" class="btn-press px-8 py-3 bg-blue-500 text-white font-semibold rounded-xl"> Simulate Scan (Demo) </button>
+    </div>
+   </div><!-- Pay Amount Screen (Buyer enters amount to pay) -->
+   <div id="pay-amount-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">Send Payment</h2>
+    </div>
+    <div class="flex-1 flex flex-col p-6">
+     <div class="text-center mb-6">
+      <p class="text-slate-500 text-sm mb-1">Paying to</p>
+      <p id="seller-name-display" class="text-lg font-semibold text-slate-800">Seller Name</p>
+     </div>
+     <div class="flex-1 flex flex-col items-center justify-center">
+      <div class="flex items-center justify-center mb-4"><span class="text-4xl text-slate-400 mr-2">UGX</span> <input type="text" id="pay-amount-input" inputmode="decimal" placeholder="0" class="text-5xl font-bold text-slate-800 w-48 text-center bg-transparent border-none outline-none" oninput="formatAmount(this)">
+      </div>
+      <p id="balance-warning" class="text-red-500 text-sm mb-4 hidden">Insufficient balance</p>
+      <div class="flex gap-3 mb-8"><button onclick="setPayAmount(10000)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">10K</button> <button onclick="setPayAmount(25000)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">25K</button> <button onclick="setPayAmount(50000)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">50K</button> <button onclick="setPayAmount(100000)" class="btn-press px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium">100K</button>
+      </div>
+     </div><button onclick="initiatePayment()" id="pay-btn" class="btn-press w-full py-4 bg-blue-600 text-white font-semibold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700"> Pay Now </button>
+    </div>
+   </div><!-- Confirm Own Payment Screen (Buyer confirms their own payment) -->
+   <div id="confirm-own-payment-screen" class="screen flex-col h-full">
+    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-6 pb-12 rounded-b-3xl">
+     <div class="text-center">
+      <p class="text-blue-100 mb-2">Confirm Payment</p>
+      <p id="confirm-own-amount" class="text-5xl font-bold mb-2">$0.00</p>
+      <p class="text-blue-100">to <span id="confirm-own-seller" class="font-semibold text-white">Seller</span></p>
+     </div>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center p-6 -mt-6">
+     <div class="bg-white rounded-2xl shadow-xl shadow-slate-200 p-6 w-full max-w-sm">
+      <p class="text-center text-slate-600 mb-4">Enter your PIN to confirm</p>
+      <div class="flex justify-center gap-4 mb-6" id="own-pin-dots">
+       <div class="pin-dot text-blue-600"></div>
+       <div class="pin-dot text-blue-600"></div>
+       <div class="pin-dot text-blue-600"></div>
+       <div class="pin-dot text-blue-600"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-3"><button onclick="enterOwnPin(1)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">1</button> <button onclick="enterOwnPin(2)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">2</button> <button onclick="enterOwnPin(3)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">3</button> <button onclick="enterOwnPin(4)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">4</button> <button onclick="enterOwnPin(5)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">5</button> <button onclick="enterOwnPin(6)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">6</button> <button onclick="enterOwnPin(7)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">7</button> <button onclick="enterOwnPin(8)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">8</button> <button onclick="enterOwnPin(9)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">9</button> <button onclick="useOwnBiometric()" class="btn-press py-4 bg-slate-50 rounded-xl hover:bg-slate-100">
+        <svg class="w-6 h-6 mx-auto text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+        </svg></button> <button onclick="enterOwnPin(0)" class="btn-press py-4 text-2xl font-semibold text-slate-800 bg-slate-50 rounded-xl hover:bg-slate-100">0</button> <button onclick="clearOwnPin()" class="btn-press py-4 bg-slate-50 rounded-xl hover:bg-slate-100">
+        <svg class="w-6 h-6 mx-auto text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+        </svg></button>
+      </div>
+     </div><button onclick="cancelOwnPayment()" class="mt-6 text-slate-500 font-medium">Cancel Payment</button>
+    </div>
+   </div><!-- Success Screen -->
+   <div id="success-screen" class="screen flex-col h-full bg-gradient-to-br from-emerald-500 to-teal-600">
+    <div class="flex-1 flex flex-col items-center justify-center p-6 text-white">
+     <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 shadow-lg">
+      <svg class="w-14 h-14 text-emerald-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+      </svg>
+     </div>
+     <h2 class="text-3xl font-bold mb-2">Payment Successful!</h2>
+     <p id="success-amount" class="text-5xl font-bold mb-4">$0.00</p>
+     <p id="success-detail" class="text-emerald-100 text-center mb-8">Payment completed</p><button onclick="showScreen('home-screen')" class="btn-press px-8 py-4 bg-white text-emerald-600 font-semibold rounded-2xl shadow-lg"> Done </button>
+    </div>
+   </div><!-- History Screen -->
+   <div id="history-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4 border-b border-slate-200"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">Transaction History</h2>
+    </div>
+    <div class="flex gap-2 p-4"><button onclick="filterTransactions('all')" id="filter-all" class="flex-1 py-2 px-4 bg-emerald-600 text-white rounded-lg font-medium text-sm">All</button> <button onclick="filterTransactions('sent')" id="filter-sent" class="flex-1 py-2 px-4 bg-slate-100 text-slate-700 rounded-lg font-medium text-sm">Sent</button> <button onclick="filterTransactions('received')" id="filter-received" class="flex-1 py-2 px-4 bg-slate-100 text-slate-700 rounded-lg font-medium text-sm">Received</button>
+    </div>
+    <div id="transaction-list" class="flex-1 overflow-auto px-4 pb-4 space-y-3">
+     <div class="text-center py-12 text-slate-400">
+      <svg class="w-16 h-16 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+      <p>No transactions yet</p>
+     </div>
+    </div>
+   </div><!-- Top Up Screen -->
+   <div id="topup-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4 border-b border-slate-200"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">Top Up</h2>
+    </div>
+    <div class="flex-1 overflow-auto p-6">
+     <p class="text-slate-600 mb-6">Choose a payment method to add funds to your Quro Pay wallet</p>
+     <div class="space-y-3"><button onclick="topUpMobileMoney()" class="w-full bg-white rounded-2xl p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
+       <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center">
+        <svg class="w-7 h-7 text-amber-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+       </div>
+       <div class="flex-1 text-left">
+        <p class="font-semibold text-slate-800">Mobile Money</p>
+        <p class="text-sm text-slate-500">MTN, Airtel</p>
+       </div>
+       <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+       </svg></button> <button onclick="topUpBank()" class="w-full bg-white rounded-2xl p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
+       <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
+        <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+        </svg>
+       </div>
+       <div class="flex-1 text-left">
+        <p class="font-semibold text-slate-800">Bank Account</p>
+        <p class="text-sm text-slate-500">Link your bank</p>
+       </div>
+       <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+       </svg></button>
+     </div>
+    </div>
+   </div><!-- Send Money Screen -->
+   <div id="send-money-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4 border-b border-slate-200"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">Send Money</h2>
+    </div>
+    <div class="flex-1 overflow-auto p-6">
+     <form id="send-money-form" onsubmit="handleSendMoney(event)" class="space-y-4">
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="recipient-phone">Recipient Phone Number</label> <input type="tel" id="recipient-phone" placeholder="+256 700 000 000" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="send-amount">Amount (UGX)</label> <input type="number" id="send-amount" placeholder="10000" min="1000" required class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-lg">
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2" for="send-note">Note (optional)</label> <textarea id="send-note" placeholder="What's this for?" rows="3" class="w-full px-4 py-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"></textarea>
+      </div><button type="submit" class="btn-press w-full py-4 bg-emerald-600 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-200 hover:bg-emerald-700 mt-4"> Continue </button>
+     </form>
+    </div>
+   </div><!-- Convert Screen -->
+   <div id="convert-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">Convert Currency</h2>
+    </div>
+    <div class="flex-1 flex flex-col p-6">
+     <div class="bg-white rounded-2xl shadow-lg shadow-slate-200 p-6 mb-4"><label class="block text-sm text-slate-500 mb-2">From</label>
+      <div class="flex items-center gap-4"><select id="from-currency" onchange="updateConversion()" class="px-4 py-3 bg-slate-100 rounded-xl font-semibold text-slate-800 border-none"> <option value="USD">USD $</option> <option value="EUR">EUR €</option> <option value="GBP">GBP £</option> <option value="JPY">JPY ¥</option> </select> <input type="text" id="convert-from-amount" inputmode="decimal" placeholder="0.00" class="flex-1 text-2xl font-bold text-slate-800 text-right bg-transparent border-none outline-none" oninput="updateConversion()">
+      </div>
+     </div>
+     <div class="flex justify-center -my-2 z-10"><button onclick="swapCurrencies()" class="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center shadow-lg shadow-emerald-200">
+       <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+       </svg></button>
+     </div>
+     <div class="bg-white rounded-2xl shadow-lg shadow-slate-200 p-6 mb-6"><label class="block text-sm text-slate-500 mb-2">To</label>
+      <div class="flex items-center gap-4"><select id="to-currency" onchange="updateConversion()" class="px-4 py-3 bg-slate-100 rounded-xl font-semibold text-slate-800 border-none"> <option value="EUR">EUR €</option> <option value="USD">USD $</option> <option value="GBP">GBP £</option> <option value="JPY">JPY ¥</option> </select> <span id="convert-to-amount" class="flex-1 text-2xl font-bold text-emerald-600 text-right">0.00</span>
+      </div>
+     </div>
+     <div class="bg-slate-100 rounded-xl p-4 mb-6">
+      <div class="flex justify-between text-sm"><span class="text-slate-500">Exchange Rate</span> <span id="exchange-rate" class="font-medium text-slate-700">1 USD = 0.92 EUR</span>
+      </div>
+     </div><button onclick="executeConversion()" class="btn-press w-full py-4 bg-emerald-600 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-200 hover:bg-emerald-700"> Convert Now </button>
+    </div>
+   </div><!-- Settings Screen -->
+   <div id="settings-screen" class="screen flex-col h-full">
+    <div class="p-4 flex items-center gap-4 border-b border-slate-200"><button onclick="showScreen('home-screen')" class="p-2 -ml-2 text-slate-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold text-slate-800">Settings</h2>
+    </div>
+    <div class="flex-1 overflow-auto p-4 space-y-4">
+     <div class="bg-white rounded-xl p-4">
+      <div class="flex items-center gap-4">
+       <div class="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center"><span id="settings-avatar" class="text-2xl font-bold text-emerald-600">U</span>
+       </div>
+       <div>
+        <p id="settings-name" class="font-semibold text-slate-800">User Name</p>
+        <p id="settings-phone" class="text-sm text-slate-500">+1 234 567 8900</p>
+       </div>
+      </div>
+     </div>
+     <div class="bg-white rounded-xl divide-y divide-slate-100"><button class="w-full flex items-center gap-4 p-4 text-left hover:bg-slate-50">
+       <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+       </div><span class="flex-1 font-medium text-slate-800">Change PIN</span>
+       <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+       </svg></button> <button class="w-full flex items-center gap-4 p-4 text-left hover:bg-slate-50">
+       <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+        </svg>
+       </div><span class="flex-1 font-medium text-slate-800">Biometric Settings</span>
+       <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+       </svg></button>
+     </div><button onclick="logout()" class="w-full flex items-center gap-4 p-4 bg-white rounded-xl text-left hover:bg-slate-50">
+      <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+       <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+       </svg>
+      </div><span class="flex-1 font-medium text-red-600">Sign Out</span> </button>
+    </div>
+    <div class="p-4 text-center">
+     <p class="text-xs text-slate-400">Quro Pay v1.0 • Demo Version</p>
+    </div>
+   </div><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-4 left-4 right-4 z-50"></div>
+  </div>
+  <script>
+    // App State
+    let currentUser = null;
+    let transactions = []; // Demo transactions stored in memory only
+    let pendingPayment = null;
+    let enteredPin = '';
+    let ownEnteredPin = '';
+    let currentFilter = 'all';
+    let balanceVisible = true;
+    
+    // Demo users database
+    const demoUsers = {
+      'demo': { name: 'Demo User', phone: '+256 700 000 000', pin: '1234', balance: 500000, qrId: 'QURO-DEMO-001' },
+      'seller': { name: 'Coffee Shop', phone: '+256 755 123 456', pin: '5678', balance: 1250000, qrId: 'QURO-SELLER-001' }
+    };
+    
+    // Exchange rates (simplified demo)
+    const exchangeRates = {
+      'USD': { 'EUR': 0.92, 'GBP': 0.79, 'JPY': 149.50, 'USD': 1 },
+      'EUR': { 'USD': 1.09, 'GBP': 0.86, 'JPY': 162.50, 'EUR': 1 },
+      'GBP': { 'USD': 1.27, 'EUR': 1.16, 'JPY': 189.20, 'GBP': 1 },
+      'JPY': { 'USD': 0.0067, 'EUR': 0.0062, 'GBP': 0.0053, 'JPY': 1 }
+    };
+    
+    // Default config for Element SDK
+    const defaultConfig = {
+      app_title: 'Quro Pay',
+      welcome_message: 'Fast & Secure Payments',
+      primary_color: '#059669',
+      secondary_color: '#0d9488',
+      text_color: '#1e293b',
+      background_color: '#f8fafc',
+      accent_color: '#3b82f6'
+    };
+    
+    let config = { ...defaultConfig };
+    
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['app_title', cfg.app_title || defaultConfig.app_title],
+          ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message]
+        ])
+      });
+    }
+    
+    // Apply config to UI
+    function applyConfig() {
+      const titleEl = document.getElementById('app-title');
+      const welcomeEl = document.getElementById('welcome-msg');
+      
+      if (titleEl) titleEl.textContent = config.app_title || defaultConfig.app_title;
+      if (welcomeEl) welcomeEl.textContent = config.welcome_message || defaultConfig.welcome_message;
+    }
+    
+    // Screen Navigation
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      
+      // Special actions when showing certain screens
+      if (screenId === 'home-screen') {
+        updateHomeScreen();
+      } else if (screenId === 'my-qr-screen' && currentUser) {
+        generateMyQR();
+      } else if (screenId === 'history-screen') {
+        renderTransactions();
+      }
+    }
+    
+    // Toast notifications
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-slate-800';
+      toast.className = `toast ${bgColor} text-white px-4 py-3 rounded-xl shadow-lg text-center font-medium`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    
+    // Login Handler
+    function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('login-phone').value;
+      const pin = document.getElementById('login-pin').value;
+      
+      // Demo: Accept any credentials
+      const userId = phone.includes('555') ? 'seller' : 'demo';
+      const user = demoUsers[userId];
+      
+      if (user && pin.length === 4) {
+        currentUser = { ...user, id: userId };
+        showToast('Welcome back, ' + currentUser.name + '!');
+        showScreen('home-screen');
+      } else {
+        showToast('Invalid credentials', 'error');
+      }
+    }
+    
+    // Register Handler
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value;
+      const phone = document.getElementById('reg-phone').value;
+      const pin = document.getElementById('reg-pin').value;
+      const pinConfirm = document.getElementById('reg-pin-confirm').value;
+      
+      if (pin !== pinConfirm) {
+        showToast('PINs do not match', 'error');
+        return;
+      }
+      
+      // Create new user
+      const userId = 'user-' + Date.now();
+      currentUser = {
+        id: userId,
+        name: name,
+        phone: phone,
+        pin: pin,
+        balance: 100.00, // Demo starting balance
+        qrId: 'QURO-' + userId.toUpperCase()
+      };
+      
+      showToast('Account created! Welcome, ' + name + '!');
+      showScreen('home-screen');
+    }
+    
+    // Update Home Screen
+    function updateHomeScreen() {
+      if (!currentUser) return;
+      
+      const balanceEl = document.getElementById('home-balance');
+      const cardHolderEl = document.getElementById('card-holder-name');
+      
+      if (balanceVisible) {
+        balanceEl.textContent = 'UGX ' + currentUser.balance.toLocaleString();
+      } else {
+        balanceEl.textContent = 'UGX ••••••';
+      }
+      
+      cardHolderEl.textContent = currentUser.name.toUpperCase();
+    }
+    
+    // Toggle balance visibility
+    function toggleBalanceVisibility() {
+      balanceVisible = !balanceVisible;
+      const eyeIcon = document.getElementById('eye-icon');
+      
+      if (balanceVisible) {
+        eyeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+      } else {
+        eyeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+      }
+      
+      updateHomeScreen();
+    }
+    
+    // Generate QR Code
+    function generateMyQR() {
+      if (!currentUser) return;
+      
+      const qrContainer = document.getElementById('my-qr-code');
+      qrContainer.innerHTML = '';
+      
+      const qrData = JSON.stringify({
+        type: 'quro_buyer',
+        id: currentUser.qrId,
+        name: currentUser.name
+      });
+      
+      if (typeof QRCode !== 'undefined') {
+        QRCode.toCanvas(qrData, { width: 200, margin: 2 }, (err, canvas) => {
+          if (!err) {
+            canvas.style.borderRadius = '16px';
+            qrContainer.appendChild(canvas);
+          }
+        });
+      } else {
+        qrContainer.innerHTML = `<div class="text-slate-500 text-center p-4">QR: ${currentUser.qrId}</div>`;
+      }
+      
+      document.getElementById('my-qr-name').textContent = currentUser.name;
+    }
+    
+    // Simulate scanning buyer's QR (Seller flow)
+    function simulateBuyerScan() {
+      // Simulate scanning a buyer
+      const buyer = demoUsers['demo'];
+      pendingPayment = {
+        buyerId: 'demo',
+        buyerName: buyer.name,
+        buyerQrId: buyer.qrId,
+        flow: 'seller_receives'
+      };
+      
+      document.getElementById('buyer-name-display').textContent = buyer.name;
+      showScreen('enter-amount-screen');
+    }
+    
+    // Simulate scanning seller's QR (Buyer flow)
+    function simulateSellerScan() {
+      const seller = demoUsers['seller'];
+      pendingPayment = {
+        sellerId: 'seller',
+        sellerName: seller.name,
+        sellerQrId: seller.qrId,
+        flow: 'buyer_pays'
+      };
+      
+      document.getElementById('seller-name-display').textContent = seller.name;
+      showScreen('pay-amount-screen');
+    }
+    
+    // Format amount input
+    function formatAmount(input) {
+      let value = input.value.replace(/[^0-9.]/g, '');
+      const parts = value.split('.');
+      if (parts.length > 2) {
+        value = parts[0] + '.' + parts.slice(1).join('');
+      }
+      if (parts[1] && parts[1].length > 2) {
+        value = parts[0] + '.' + parts[1].substring(0, 2);
+      }
+      input.value = value;
+    }
+    
+    // Set quick amount
+    function setAmount(amount) {
+      document.getElementById('amount-input').value = amount.toLocaleString();
+    }
+    
+    function setPayAmount(amount) {
+      const input = document.getElementById('pay-amount-input');
+      input.value = amount.toLocaleString();
+      checkBalance(amount);
+    }
+    
+    // Check balance for payment
+    function checkBalance(amount) {
+      const warning = document.getElementById('balance-warning');
+      const btn = document.getElementById('pay-btn');
+      
+      if (currentUser && amount > currentUser.balance) {
+        warning.classList.remove('hidden');
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+      } else {
+        warning.classList.add('hidden');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+      }
+    }
+    
+    // Request payment (Seller flow)
+    function requestPayment() {
+      const amountStr = document.getElementById('amount-input').value.replace(/,/g, '');
+      const amount = parseFloat(amountStr);
+      if (!amount || amount <= 0) {
+        showToast('Please enter a valid amount', 'error');
+        return;
+      }
+      
+      pendingPayment.amount = amount;
+      document.getElementById('confirm-amount').textContent = 'UGX ' + amount.toLocaleString();
+      document.getElementById('confirm-seller').textContent = currentUser.name;
+      
+      enteredPin = '';
+      updatePinDots('pin-dots', 0);
+      showScreen('confirm-payment-screen');
+    }
+    
+    // Initiate payment (Buyer flow)
+    function initiatePayment() {
+      const amountStr = document.getElementById('pay-amount-input').value.replace(/,/g, '');
+      const amount = parseFloat(amountStr);
+      if (!amount || amount <= 0) {
+        showToast('Please enter a valid amount', 'error');
+        return;
+      }
+      
+      if (amount > currentUser.balance) {
+        showToast('Insufficient balance', 'error');
+        return;
+      }
+      
+      pendingPayment.amount = amount;
+      document.getElementById('confirm-own-amount').textContent = 'UGX ' + amount.toLocaleString();
+      document.getElementById('confirm-own-seller').textContent = pendingPayment.sellerName;
+      
+      ownEnteredPin = '';
+      updatePinDots('own-pin-dots', 0);
+      showScreen('confirm-own-payment-screen');
+    }
+    
+    // PIN Entry (Seller's phone - buyer confirms)
+    function enterPin(digit) {
+      if (enteredPin.length < 4) {
+        enteredPin += digit;
+        updatePinDots('pin-dots', enteredPin.length);
+        
+        if (enteredPin.length === 4) {
+          verifyPayment();
+        }
+      }
+    }
+    
+    function clearPin() {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots('pin-dots', enteredPin.length);
+    }
+    
+    function useBiometric() {
+      // Simulate biometric success
+      showToast('Fingerprint verified', 'success');
+      setTimeout(() => completePayment(), 500);
+    }
+    
+    // PIN Entry (Buyer's own phone)
+    function enterOwnPin(digit) {
+      if (ownEnteredPin.length < 4) {
+        ownEnteredPin += digit;
+        updatePinDots('own-pin-dots', ownEnteredPin.length);
+        
+        if (ownEnteredPin.length === 4) {
+          verifyOwnPayment();
+        }
+      }
+    }
+    
+    function clearOwnPin() {
+      ownEnteredPin = ownEnteredPin.slice(0, -1);
+      updatePinDots('own-pin-dots', ownEnteredPin.length);
+    }
+    
+    function useOwnBiometric() {
+      showToast('Fingerprint verified', 'success');
+      setTimeout(() => completeOwnPayment(), 500);
+    }
+    
+    function updatePinDots(containerId, count) {
+      const container = document.getElementById(containerId);
+      const dots = container.querySelectorAll('.pin-dot');
+      dots.forEach((dot, i) => {
+        if (i < count) {
+          dot.classList.add('filled');
+        } else {
+          dot.classList.remove('filled');
+        }
+      });
+    }
+    
+    // Verify payment (buyer on seller's phone)
+    function verifyPayment() {
+      const buyer = demoUsers[pendingPayment.buyerId];
+      if (buyer && enteredPin === buyer.pin) {
+        completePayment();
+      } else {
+        showToast('Incorrect PIN', 'error');
+        enteredPin = '';
+        updatePinDots('pin-dots', 0);
+      }
+    }
+    
+    // Verify own payment
+    function verifyOwnPayment() {
+      if (currentUser && ownEnteredPin === currentUser.pin) {
+        completeOwnPayment();
+      } else {
+        showToast('Incorrect PIN', 'error');
+        ownEnteredPin = '';
+        updatePinDots('own-pin-dots', 0);
+      }
+    }
+    
+    // Complete payment (Seller receives)
+    async function completePayment() {
+      const amount = pendingPayment.amount;
+      
+      // Update balances (demo)
+      currentUser.balance += amount;
+      if (demoUsers[pendingPayment.buyerId]) {
+        demoUsers[pendingPayment.buyerId].balance -= amount;
+      }
+      
+      // Save transaction to memory only (not persisted)
+      transactions.unshift({
+        type: 'received',
+        from_user: pendingPayment.buyerName,
+        to_user: currentUser.name,
+        amount: amount,
+        status: 'completed',
+        timestamp: new Date().toISOString(),
+        description: 'Payment received'
+      });
+      
+      renderTransactions();
+      
+      // Show success
+      document.getElementById('success-amount').textContent = 'UGX ' + amount.toLocaleString();
+      document.getElementById('success-detail').textContent = 'Received from ' + pendingPayment.buyerName;
+      
+      pendingPayment = null;
+      showScreen('success-screen');
+    }
+    
+    // Complete own payment (Buyer pays)
+    async function completeOwnPayment() {
+      const amount = pendingPayment.amount;
+      
+      // Update balances
+      currentUser.balance -= amount;
+      if (demoUsers[pendingPayment.sellerId]) {
+        demoUsers[pendingPayment.sellerId].balance += amount;
+      }
+      
+      // Save transaction to memory only (not persisted)
+      transactions.unshift({
+        type: 'sent',
+        from_user: currentUser.name,
+        to_user: pendingPayment.sellerName,
+        amount: amount,
+        status: 'completed',
+        timestamp: new Date().toISOString(),
+        description: 'Payment sent'
+      });
+      
+      renderTransactions();
+      
+      // Show success
+      document.getElementById('success-amount').textContent = 'UGX ' + amount.toLocaleString();
+      document.getElementById('success-detail').textContent = 'Sent to ' + pendingPayment.sellerName;
+      
+      pendingPayment = null;
+      showScreen('success-screen');
+    }
+    
+    function cancelPayment() {
+      pendingPayment = null;
+      enteredPin = '';
+      showScreen('home-screen');
+    }
+    
+    function cancelOwnPayment() {
+      pendingPayment = null;
+      ownEnteredPin = '';
+      showScreen('home-screen');
+    }
+    
+    // Transaction History
+    function filterTransactions(filter) {
+      currentFilter = filter;
+      
+      document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      
+      const activeBtn = document.getElementById('filter-' + filter);
+      activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+      activeBtn.classList.add('bg-emerald-600', 'text-white');
+      
+      renderTransactions();
+    }
+    
+    function renderTransactions() {
+      const container = document.getElementById('transaction-list');
+      
+      let filtered = transactions;
+      if (currentFilter === 'sent') {
+        filtered = transactions.filter(t => t.type === 'sent');
+      } else if (currentFilter === 'received') {
+        filtered = transactions.filter(t => t.type === 'received');
+      }
+      
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <svg class="w-16 h-16 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p>No transactions yet</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = filtered.map(t => {
+        const isSent = t.type === 'sent';
+        const date = new Date(t.timestamp);
+        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        
+        return `
+          <div class="bg-white rounded-xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 ${isSent ? 'bg-red-100' : 'bg-emerald-100'} rounded-full flex items-center justify-center">
+              <svg class="w-6 h-6 ${isSent ? 'text-red-600' : 'text-emerald-600'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isSent ? 'M5 10l7-7m0 0l7 7m-7-7v18' : 'M19 14l-7 7m0 0l-7-7m7 7V3'}"/>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="font-medium text-slate-800">${isSent ? t.to_user : t.from_user}</p>
+              <p class="text-sm text-slate-500">${dateStr} • ${timeStr}</p>
+            </div>
+            <p class="font-semibold ${isSent ? 'text-red-600' : 'text-emerald-600'}">
+              ${isSent ? '-' : '+'}UGX ${t.amount.toLocaleString()}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // Top Up Functions
+    function topUpMobileMoney() {
+      showToast('Mobile Money integration coming soon!', 'info');
+    }
+    
+    function topUpBank() {
+      showToast('Bank integration coming soon!', 'info');
+    }
+    
+    // Send Money Function
+    function handleSendMoney(e) {
+      e.preventDefault();
+      const phone = document.getElementById('recipient-phone').value;
+      const amount = parseInt(document.getElementById('send-amount').value);
+      const note = document.getElementById('send-note').value;
+      
+      if (amount > currentUser.balance) {
+        showToast('Insufficient balance', 'error');
+        return;
+      }
+      
+      // Demo: simulate sending
+      currentUser.balance -= amount;
+      
+      // Save transaction to memory only (not persisted)
+      transactions.unshift({
+        type: 'sent',
+        from_user: currentUser.name,
+        to_user: phone,
+        amount: amount,
+        status: 'completed',
+        timestamp: new Date().toISOString(),
+        description: note || 'Money sent'
+      });
+      
+      renderTransactions();
+      
+      showToast('Money sent successfully!');
+      document.getElementById('send-money-form').reset();
+      showScreen('home-screen');
+    }
+    
+    // Currency Conversion (removed)
+    function updateConversion() {
+      const fromCurrency = document.getElementById('from-currency').value;
+      const toCurrency = document.getElementById('to-currency').value;
+      const fromAmount = parseFloat(document.getElementById('convert-from-amount').value) || 0;
+      
+      const rate = exchangeRates[fromCurrency][toCurrency];
+      const toAmount = fromAmount * rate;
+      
+      document.getElementById('convert-to-amount').textContent = toAmount.toFixed(2);
+      document.getElementById('exchange-rate').textContent = `1 ${fromCurrency} = ${rate.toFixed(4)} ${toCurrency}`;
+    }
+    
+    function swapCurrencies() {
+      const fromSelect = document.getElementById('from-currency');
+      const toSelect = document.getElementById('to-currency');
+      const temp = fromSelect.value;
+      fromSelect.value = toSelect.value;
+      toSelect.value = temp;
+      updateConversion();
+    }
+    
+    function executeConversion() {
+      const fromAmount = parseFloat(document.getElementById('convert-from-amount').value);
+      if (!fromAmount || fromAmount <= 0) {
+        showToast('Enter an amount to convert', 'error');
+        return;
+      }
+      
+      showToast('Currency converted successfully!');
+      document.getElementById('convert-from-amount').value = '';
+      updateConversion();
+      showScreen('home-screen');
+    }
+    
+    // Settings
+    function updateSettings() {
+      if (!currentUser) return;
+      
+      document.getElementById('settings-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('settings-name').textContent = currentUser.name;
+      document.getElementById('settings-phone').textContent = currentUser.phone;
+    }
+    
+    function logout() {
+      currentUser = null;
+      showToast('Signed out successfully');
+      showScreen('welcome-screen');
+    }
+    
+    // Initialize
+    applyConfig();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c5e98f4b2568a3d',t:'MTc2OTc1MTIzOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+    <script src='https://unpkg.com/react@18/umd/react.development.js'></script>
+<script src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'></script>
+<script src='https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js'></script>
+<script src='https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js'></script>
+  </body>
+  
+</html>
